@@ -1,14 +1,44 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AdminLayout from './AdminLayout';
+import api from '../utils/api';
 
 const CustomerManagement = () => {
-  const [customers, setCustomers] = useState([
-    { id: 1, name: 'Karthik Sundaram', phone: '+91 98765 43210', email: 'karthik@example.com', lastVisit: '2026-10-10', totalOrders: 45, status: 'active' },
-    { id: 2, name: 'Meenakshi V.', phone: '+91 98765 43211', email: 'meenakshi@example.com', lastVisit: '2026-10-09', totalOrders: 32, status: 'active' },
-    { id: 3, name: 'Dr. A. Natarajan', phone: '+91 98765 43212', email: 'natarajan@example.com', lastVisit: '2026-10-08', totalOrders: 28, status: 'active' },
-    { id: 4, name: 'S. Vignesh', phone: '+91 98765 43213', email: 'vignesh@example.com', lastVisit: '2026-10-07', totalOrders: 52, status: 'active' },
-    { id: 5, name: 'Revathi Balan', phone: '+91 98765 43214', email: 'revathi@example.com', lastVisit: '2026-10-06', totalOrders: 18, status: 'active' }
-  ]);
+  const [customers, setCustomers] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [dataError, setDataError] = useState(null);
+
+  useEffect(() => {
+    loadCustomers();
+  }, []);
+
+  const loadCustomers = async () => {
+    try {
+      setLoading(true);
+      setDataError(null);
+      const token = localStorage.getItem('moorthi_token');
+      if (!token) throw new Error('Authentication required. Please log in again.');
+
+      const response = await api.getAdminCustomers({}, token);
+      if (response.success && response.data && Array.isArray(response.data.customers)) {
+        setCustomers(response.data.customers.map(c => ({
+          id: c.id,
+          name: c.name,
+          phone: c.phone,
+          email: c.email,
+          lastVisit: c.createdAt,
+          totalOrders: c.totalOrders || 0,
+          status: c.isActive === false ? 'inactive' : 'active'
+        })));
+      } else {
+        throw new Error('Failed to load customers');
+      }
+    } catch (err) {
+      setDataError(err.message || 'Failed to load customers');
+      console.error('Failed to load customers:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
@@ -143,6 +173,23 @@ const CustomerManagement = () => {
       </div>
 
       <div className="stitch-card-panel" style={{ overflow: 'hidden' }}>
+        {dataError && (
+          <div className="stitch-card-panel" style={{ borderLeft: '4px solid var(--stitch-error)', padding: '1.5rem', marginBottom: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <span className="material-symbols-outlined text-[20px]" style={{ color: 'var(--stitch-error)' }}>error</span>
+              <span style={{ color: 'var(--stitch-on-surface)' }}>{dataError}</span>
+              <button className="stitch-action-btn secondary" style={{ marginLeft: 'auto' }} onClick={loadCustomers}>
+                <span className="material-symbols-outlined text-[16px]">refresh</span>
+                <span>Retry</span>
+              </button>
+            </div>
+          </div>
+        )}
+        {loading ? (
+          <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--stitch-on-surface-variant)' }}>Loading customer registry...</div>
+        ) : customers.length === 0 && !dataError ? (
+          <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--stitch-on-surface-variant)' }}>No registered patrons found.</div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="stitch-orders-table" style={{ width: '100%' }}>
             <thead className="bg-surface-container-low">
@@ -163,7 +210,7 @@ const CustomerManagement = () => {
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center font-title-md text-title-md text-on-primary-fixed font-bold shrink-0">
-                        {customer.name.split(' ').map(n => n[0]).join('')}
+                        {(customer.name || 'Unknown').split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2)}
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
@@ -230,6 +277,7 @@ const CustomerManagement = () => {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 </AdminLayout>
     );

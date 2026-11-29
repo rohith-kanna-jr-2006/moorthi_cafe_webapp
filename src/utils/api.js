@@ -185,6 +185,22 @@ const api = {
     return response.json();
   },
 
+  getAdminCustomers: async (params = {}, token) => {
+    const queryParams = new URLSearchParams(params).toString();
+    const url = queryParams
+      ? `${API_BASE_URL}/admin/customers?${queryParams}`
+      : `${API_BASE_URL}/admin/customers`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return response.json();
+  },
+
   updateOrderStatus: async (id, statusData, token) => {
     const response = await fetch(`${API_BASE_URL}/admin/orders/${id}/status`, {
       method: 'PATCH',

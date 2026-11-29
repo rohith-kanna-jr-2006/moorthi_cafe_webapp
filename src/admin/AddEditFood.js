@@ -18,6 +18,8 @@ const AddEditFood = () => {
     isVeg: true,
     isAvailable: true,
     tags: '',
+    tax: '5',
+    packFee: 15,
     imageUrl: '',
     imagePreview: null
   });
