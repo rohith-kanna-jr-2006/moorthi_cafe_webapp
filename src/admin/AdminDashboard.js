@@ -324,17 +324,17 @@ const AdminDashboard = () => {
       </section>
 
       <section className="stitch-actions-row">
-        <Link to="/admin/add-edit-food" className="stitch-action-btn primary">
+        <Link to="/admin/menu" className="stitch-action-btn primary">
           <span className="material-symbols-outlined text-[20px]">add_circle</span>
-          <span>Add New Food Item</span>
+          <span>Add Food</span>
         </Link>
-        <Link to="/admin/order-management" className="stitch-action-btn secondary">
+        <a href="#recent-orders" className="stitch-action-btn secondary">
           <span className="material-symbols-outlined text-[20px]">kitchen</span>
-          <span>View Live Counter Queue</span>
-        </Link>
-        <Link to="/admin/sales-reports" className="stitch-action-btn secondary">
+          <span>View Queue</span>
+        </a>
+        <Link to="/admin/reports" className="stitch-action-btn secondary">
           <span className="material-symbols-outlined text-[20px]">file_download</span>
-          <span>Download Day-End Report</span>
+          <span>Download Report</span>
         </Link>
       </section>
 
@@ -393,11 +393,11 @@ const AdminDashboard = () => {
 
                     return (
                       <tr key={order._id || order.id}>
-                        <td>
+                        <td data-label="Token / ID">
                           <span className="stitch-token-primary">#{tokenNum}</span>
                           <span className="stitch-token-sub">{orderCode}</span>
                         </td>
-                        <td>
+                        <td data-label="Diner & Details">
                           <span style={{ fontWeight: 600, color: 'var(--stitch-on-surface)', display: 'block' }}>
                             {dinerName}
                           </span>
@@ -408,23 +408,23 @@ const AdminDashboard = () => {
                             {isDineIn ? 'Dine-in Order' : 'Parcel / Takeaway'}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Items Ordered">
                           <div style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={itemsSummary}>
                             {itemsSummary}
                           </div>
                         </td>
-                        <td>
+                        <td data-label="Amount">
                           <strong style={{ color: 'var(--stitch-on-surface)', fontSize: '0.9375rem' }}>
                             {formatCurrency(order.totalAmount)}
                           </strong>
                         </td>
-                        <td>{getStatusBadge(order.status)}</td>
-                        <td>
+                        <td data-label="Status">{getStatusBadge(order.status)}</td>
+                        <td data-label="Time">
                           <span style={{ color: 'var(--stitch-on-surface-variant)', fontSize: '0.75rem' }}>
                             {formatTime(order.createdAt)}
                           </span>
                         </td>
-                        <td style={{ textAlign: 'right' }}>
+                        <td data-label="Action" style={{ textAlign: 'right' }}>
                           <Link
                             to="/admin/order-management"
                             className="stitch-icon-btn"

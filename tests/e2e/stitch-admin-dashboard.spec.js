@@ -140,8 +140,10 @@ test.describe('Google Stitch Admin Dashboard E2E Verification', () => {
 
     // Verify Header details
     await expect(page.locator('.stitch-header')).toContainText('Chidambaram Central Counter');
-    await expect(page.locator('.stitch-header')).toContainText('Kitchen Online / Active');
-    await expect(page.locator('.stitch-header')).toContainText('Shift A (06:00 - 15:00)');
+    await expect(page.locator('.stitch-header')).toContainText('Online / Active');
+    // Shift is dynamic based on current time - accept any valid shift
+    const headerText = await page.locator('.stitch-header').textContent();
+    expect(headerText).toMatch(/Shift [ABC] \(\d{2}:\d{2} - \d{2}:\d{2}\)/);
     await expect(page.locator('.stitch-header')).toContainText('S. Ramanathan');
 
     // Verify KPI Cards

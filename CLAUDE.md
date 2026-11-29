@@ -492,3 +492,103 @@ After updating, show:
 5. Git diff for CLAUDE.md only.
 
 Wait for the next task after completing this documentation update.
+
+---
+
+## 15. ECC Integration & Multi-Agent Orchestration
+
+### ECC Installation Status
+- **ECC Repository**: https://github.com/affaan-m/ECC
+- **Local Installation**: `.claude/` directory present with agents, skills, rules, commands
+- **Agents Available**: 60+ pre-installed (see `docs/ai-workflow/agent-registry.md`)
+- **Skills Available**: 200+ skills including ecc-guide, configure-ecc, multi-agent-task-orchestrator, ecc-recipes
+- **Configuration**: Project-scoped in `.claude/` with `settings.local.json`
+
+### Multi-Agent Workflow (Reference: `docs/ai-workflow/orchestration-policy.md`)
+
+**Core Workflow** (11 steps):
+```
+REQUIREMENT → PROJECT CONTEXT ANALYSIS → TASK BREAKDOWN → DEPENDENCY ANALYSIS
+→ AGENT SELECTION → TASK DELEGATION → IMPLEMENTATION → INTEGRATION
+→ TESTING → INDEPENDENT CODE REVIEW → FINAL VERIFICATION → PROJECT MEMORY UPDATE
+```
+
+**Execution Modes** (Reference: `docs/ai-workflow/development-workflow.md`):
+- **MODE 1: PLAN** — Default for ambiguous/high-impact. No code changes.
+- **MODE 2: ANALYZE** — Read-only audits. No code changes.
+- **MODE 3: DEVELOPMENT** — Authorized implementation. Modifies code.
+- **MODE 4: REVIEW** — Independent review. No changes unless requested.
+- **MODE 5: FULL TEAM** — Complete cycle for authorized features.
+
+**Agent Registry**: See `docs/ai-workflow/agent-registry.md` for mapping of ECC agents to project roles.
+
+**Key Agents for This Project**:
+| Role | Primary Agent | Mandatory For |
+|------|---------------|---------------|
+| Planning/Orchestration | `planner` | All tasks |
+| Architecture | `code-architect` | New features, refactors |
+| Codebase Analysis | `code-explorer` | Understanding existing code |
+| React Review | `react-reviewer` | **ALL React changes** |
+| Security Review | `security-reviewer` | **Auth, payment, admin, DB** |
+| General Review | `code-reviewer` | **ALL changes** |
+| Database Review | `database-reviewer` | Schema, queries, indexes |
+| Build Issues | `react-build-resolver` | Webpack/build failures |
+| E2E Testing | `e2e-runner` | New features, regressions |
+| TDD | `tdd-guide` | Test-first development |
+
+**Quality Gates** (Mandatory per `orchestration-policy.md`):
+1. Pre-implementation: Context analyzed, agents selected, ownership assigned
+2. Post-implementation: Agent reports, git diff verified, no secrets
+3. Integration: All changes merged, build succeeds
+4. Specialist Review: `react-reviewer` (React), `security-reviewer` (auth/payment/admin), `code-reviewer` (always)
+5. Testing: Unit, integration, E2E as applicable
+6. Final: Production build, smoke test, no console errors
+
+**File Ownership** (Per `orchestration-policy.md`):
+- One agent per file at a time
+- Clear boundaries per `agent-registry.md` ownership matrix
+- No concurrent edits; conflicts reported not auto-merged
+- Explicit handoff required for ownership transfer
+
+**Parallel Execution Rules**:
+- Max 4 parallel agents
+- Only for independent tasks (no shared files, no data dependencies)
+- Use `parallel-execution-optimizer` skill for coordination
+- Sequential for: schema→API→UI, auth→middleware→routes, dependent contracts
+
+**Approval Required For**:
+- ECC installation/configuration changes
+- Global Claude configuration changes
+- Permission modifications
+- Production configuration changes
+- Database schema changes with migration impact
+- File deletions
+- Business logic changes (pricing, auth, orders, payments)
+- Deployment actions
+
+**Project Memory** (Persistent across sessions):
+- `CLAUDE.md` — Project identity, constraints, conventions
+- `docs/ai-workflow/architecture.md` — System architecture
+- `docs/ai-workflow/agent-registry.md` — Agent mappings
+- `docs/ai-workflow/orchestration-policy.md` — Workflow rules
+- `docs/ai-workflow/development-workflow.md` — Implementation patterns
+- `docs/ai-workflow/integration-report.md` — Per-task reports
+- `docs/ai-workflow/integration-reports/` — Individual task reports
+
+**Session Startup Checklist**:
+1. Read CLAUDE.md
+2. Read `docs/ai-workflow/*.md`
+3. `git status --short --branch`
+4. Check uncommitted changes
+5. Identify unfinished tasks from integration reports
+6. Verify ECC agents available
+7. Confirm understanding matches codebase
+
+**Task Completion Requirements**:
+- All quality gates passed
+- Build succeeds (`npm run build`)
+- Relevant tests pass (`npm test`)
+- Specialist reviews completed
+- Integration report saved
+- Memory/docs updated
+- No outstanding blockers unaddressed

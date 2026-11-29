@@ -34,7 +34,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="navbar-wrapper" style={{ borderBottom: '1px solid #dec0b5', background: 'var(--cafe-cream)' }}>
+    <header className="navbar-wrapper" role="banner" style={{ borderBottom: '1px solid #dec0b5', background: 'var(--cafe-cream)' }}>
       <nav className="navbar page-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 0' }}>
         <Link to="/" className="logo" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span className="material-symbols-outlined" style={{ color: 'var(--cafe-terracotta)', fontSize: '28px' }}>
@@ -88,7 +88,7 @@ const Navbar = () => {
 
           {isLoggedIn ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Link to="/dashboard" className="nav-link" style={{ textDecoration: 'none', color: 'var(--cafe-terracotta)', fontWeight: '600' }}>
+              <Link to="/dashboard" className="nav-link" style={{ textDecoration: 'none', color: 'var(--stitch-primary)', fontWeight: '600' }}>
                 Dashboard
               </Link>
               <Link to="/my-orders" className="nav-link" style={{ textDecoration: 'none', color: 'var(--cafe-leaf)', fontWeight: '600' }}>

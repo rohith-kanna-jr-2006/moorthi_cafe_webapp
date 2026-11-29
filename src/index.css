@@ -1460,7 +1460,7 @@ button:focus-visible {
 
 .stitch-brand-subtitle {
   font-size: 0.6875rem;
-  color: var(--stitch-secondary-fixed);
+  color: #ffffff;
   opacity: 0.9;
 }
 
@@ -2662,7 +2662,7 @@ button:focus-visible {
 
 .stitch-brand-subtitle {
   font-size: 0.6875rem;
-  color: var(--stitch-secondary-fixed);
+  color: #ffffff;
   opacity: 0.9;
 }
 

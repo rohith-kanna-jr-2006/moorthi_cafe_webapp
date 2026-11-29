@@ -132,40 +132,41 @@ const OrderManagement = () => {
 
   return (
     <AdminLayout pageTitle="Live Kitchen & Counter Orders" pageDescription="Track, confirm, prepare, and complete customer orders in real-time.">
-      {statusMessage && (
-        <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', borderLeft: '4px solid var(--stitch-secondary)', backgroundColor: 'var(--stitch-secondary-fixed)', color: 'var(--stitch-on-secondary)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span className="material-symbols-outlined text-[18px]">check_circle</span>
-            <span>{statusMessage}</span>
-          </div>
-        </div>
-      )}
-
-      <div className="stitch-actions-row" style={{ marginBottom: '1.5rem' }}>
-        {['ALL', 'PLACED', 'CONFIRMED', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'].map((tab) => (
-          <button
-            key={tab}
-            className={`stitch-action-btn ${activeTab === tab ? 'primary' : 'secondary'}`}
-            onClick={() => setActiveTab(tab)}
-            style={{ fontSize: '0.85rem', padding: '0.5rem 1rem' }}
-          >
-            {tab === 'ALL' ? 'All Orders' : tab}
-          </button>
-        ))}
-      </div>
-
-      <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', padding: '1rem' }}>
-        <input
-          type="text"
-          className="input-field"
-          placeholder="Search by Token #, Order ID (HNMC-...), customer name or phone..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          style={{ maxWidth: '480px', width: '100%' }}
-        />
-      </div>
-
       <div>
+        {statusMessage && (
+          <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', borderLeft: '4px solid var(--stitch-secondary)', backgroundColor: 'var(--stitch-secondary-fixed)', color: 'var(--stitch-on-secondary)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span className="material-symbols-outlined text-[18px]">check_circle</span>
+              <span>{statusMessage}</span>
+            </div>
+          </div>
+        )}
+
+        <div className="stitch-actions-row" style={{ marginBottom: '1.5rem' }}>
+          {['ALL', 'PLACED', 'CONFIRMED', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'].map((tab) => (
+            <button
+              key={tab}
+              className={`stitch-action-btn ${activeTab === tab ? 'primary' : 'secondary'}`}
+              onClick={() => setActiveTab(tab)}
+              style={{ fontSize: '0.85rem', padding: '0.5rem 1rem' }}
+            >
+              {tab === 'ALL' ? 'All Orders' : tab}
+            </button>
+          ))}
+        </div>
+
+        <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', padding: '1rem' }}>
+          <input
+            type="text"
+            className="input-field"
+            placeholder="Search by Token #, Order ID (HNMC-...), customer name or phone..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ maxWidth: '480px', width: '100%' }}
+          />
+        </div>
+
+        <div>
         {loading ? (
         <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
           <div style={{ display: 'inline-block', width: '2.5rem', height: '2.5rem', border: '3px solid var(--stitch-surface-container-high)', borderTopColor: 'var(--stitch-primary)', borderRadius: '50%', animation: 'stitchSpin 1s infinite linear' }}></div>
@@ -186,92 +187,95 @@ const OrderManagement = () => {
               </button>
             </div>
           </div>
-        ) : filteredOrders.length === 0 ? (
-          <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--stitch-on-surface-variant)' }}>
-              receipt_long
-            </span>
-            <h3 style={{ marginTop: '1rem', color: 'var(--stitch-on-surface)' }}>No orders found</h3>
-            <p style={{ color: 'var(--stitch-on-surface-variant)' }}>There are no orders matching status '{activeTab}'.</p>
-          </div>
-        ) : (
-          <div className="stitch-card-panel" style={{ overflow: 'hidden' }}>
-            <div className="stitch-table-wrapper">
-              <table className="stitch-orders-table">
-                <thead>
-                  <tr>
-                    <th>Token / ID</th>
-                    <th>Diner & Details</th>
-                    <th>Items Ordered</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Time</th>
-                    <th style={{ textAlign: 'right' }}>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredOrders.map((order) => {
-                    const tokenNum = order.dailyTokenNumber || (order.orderId ? order.orderId.slice(-4) : 'N/A');
-                    const orderCode = order.orderId ? `#MC-${order.orderId.slice(-4)}` : `#${(order._id || '').slice(-6)}`;
-                    const dinerName = order.customer?.name || 'Counter Walk-in';
-                    const isDineIn = order.pickupType === 'DINE_IN';
-                    const itemsSummary = order.items && order.items.length > 0
-                      ? order.items.map((it) => `${it.quantity || 1}x ${it.name}`).join(', ')
-                      : 'Counter Selection';
+        </div>
+      ) : filteredOrders.length === 0 ? (
+        <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
+          <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--stitch-on-surface-variant)' }}>
+            receipt_long
+          </span>
+          <h3 style={{ marginTop: '1rem', color: 'var(--stitch-on-surface)' }}>No orders found</h3>
+          <p style={{ color: 'var(--stitch-on-surface-variant)' }}>There are no orders matching status '{activeTab}'.</p>
+        </div>
+      ) : (
+        <div className="stitch-card-panel" style={{ overflow: 'hidden' }}>
+          <div className="stitch-table-wrapper">
+            <table className="stitch-orders-table">
+              <thead>
+                <tr>
+                  <th>Token / ID</th>
+                  <th>Diner & Details</th>
+                  <th>Items Ordered</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                  <th style={{ textAlign: 'right' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredOrders.map((order) => {
+                  const tokenNum = order.dailyTokenNumber || (order.orderId ? order.orderId.slice(-4) : 'N/A');
+                  const orderCode = order.orderId ? `#MC-${order.orderId.slice(-4)}` : `#${(order._id || '').slice(-6)}`;
+                  const dinerName = order.customer?.name || 'Counter Walk-in';
+                  const isDineIn = order.pickupType === 'DINE_IN';
+                  const itemsSummary = order.items && order.items.length > 0
+                    ? order.items.map((it) => `${it.quantity || 1}x ${it.name}`).join(', ')
+                    : 'Counter Selection';
 
-                    return (
-                      <tr key={order._id || order.id}>
-                        <td>
-                          <span className="stitch-token-primary">#{tokenNum}</span>
-                          <span className="stitch-token-sub">{orderCode}</span>
-                        </td>
-                        <td>
-                          <span style={{ fontWeight: 600, color: 'var(--stitch-on-surface)', display: 'block' }}>
-                            {dinerName}
+                  return (
+                    <tr key={order._id || order.id}>
+                      <td>
+                        <span className="stitch-token-primary">#{tokenNum}</span>
+                        <span className="stitch-token-sub">{orderCode}</span>
+                      </td>
+                      <td>
+                        <span style={{ fontWeight: 600, color: 'var(--stitch-on-surface)', display: 'block' }}>
+                          {dinerName}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.6875rem', color: 'var(--stitch-secondary)', fontWeight: 500 }}>
+                          <span className="material-symbols-outlined text-[14px]">
+                            {isDineIn ? 'table_restaurant' : 'takeout_dining'}
                           </span>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.6875rem', color: 'var(--stitch-secondary)', fontWeight: 500 }}>
-                            <span className="material-symbols-outlined text-[14px]">
-                              {isDineIn ? 'table_restaurant' : 'takeout_dining'}
-                            </span>
-                            {isDineIn ? 'Dine-in Order' : 'Parcel / Takeaway'}
-                          </span>
-                        </td>
-                        <td>
-                          <div style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={itemsSummary}>
-                            {itemsSummary}
-                          </div>
-                        </td>
-                        <td>
-                          <strong style={{ color: 'var(--stitch-on-surface)', fontSize: '0.9375rem' }}>
-                            {formatCurrency(order.totalAmount)}
-                          </strong>
-                        </td>
-                        <td>{getStatusBadge(order.status)}</td>
-                        <td>
-                          <span style={{ color: 'var(--stitch-on-surface-variant)', fontSize: '0.75rem' }}>
-                            {formatTime(order.createdAt)}
-                          </span>
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <Link
-                            to="/admin/order-management"
-                            className="stitch-icon-btn"
-                            style={{ display: 'inline-flex', width: '2rem', height: '2rem' }}
-                            title="Manage Order Status"
-                          >
-                            <span className="material-symbols-outlined text-[18px]">visibility</span>
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          {isDineIn ? 'Dine-in Order' : 'Parcel / Takeaway'}
+                        </span>
+                      </td>
+                      <td>
+                        <div style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={itemsSummary}>
+                          {itemsSummary}
+                        </div>
+                      </td>
+                      <td>
+                        <strong style={{ color: 'var(--stitch-on-surface)', fontSize: '0.9375rem' }}>
+                          {formatCurrency(order.totalAmount)}
+                        </strong>
+                      </td>
+                      <td>{getStatusBadge(order.status)}</td>
+                      <td>
+                        <span style={{ color: 'var(--stitch-on-surface-variant)', fontSize: '0.75rem' }}>
+                          {formatTime(order.createdAt)}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <Link
+                          to="/admin/order-management"
+                          className="stitch-icon-btn"
+                          style={{ display: 'inline-flex', width: '2rem', height: '2rem' }}
+                          title="Manage Order Status"
+                        >
+                          <span className="material-symbols-outlined text-[18px]">visibility</span>
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
-        </AdminLayout>
-      );
-    };
+      )}
+      </div>
+      </div>
+      </AdminLayout>
+    );
+  };
 
-    export default OrderManagement;
+export default OrderManagement;

@@ -36,7 +36,7 @@ function App() {
     <div className="site-shell">
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <Navbar />
-      <main id="main-content">
+      <main id="main-content" role="main" tabIndex={-1}>
         <Routes>
           {/* Public & Customer Routes */}
           <Route path="/" element={<Home />} />

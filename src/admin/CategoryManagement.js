@@ -116,7 +116,8 @@ const CategoryManagement = () => {
 
   return (
     <AdminLayout pageTitle="Menu Category Management" pageDescription="Organize daypart menus, counter service shifts, and display sorting for tiffin dining.">
-      <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', backgroundColor: 'var(--stitch-tertiary-fixed)', color: 'var(--stitch-on-tertiary-fixed)', padding: '1rem', borderRadius: '0.5rem' }}>
+      <>
+        <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', backgroundColor: 'var(--stitch-tertiary-fixed)', color: 'var(--stitch-on-tertiary-fixed)', padding: '1rem', borderRadius: '0.5rem' }}>
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-[18px]">info</span>
           <span className="font-label-md text-label-md font-semibold">Illustrative Prototype Categories</span>
@@ -230,42 +231,47 @@ const CategoryManagement = () => {
       </div>
 
       <div className="stitch-card-panel" style={{ overflow: 'hidden' }}>
-        {loading && !error && (
-          <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
-            <div style={{ display: 'inline-block', width: '2.5rem', height: '2.5rem', border: '3px solid var(--stitch-surface-container-high)', borderTopColor: 'var(--stitch-primary)', borderRadius: '50%', animation: 'stitchSpin 1s infinite linear' }}></div>
-            <p style={{ marginTop: '1rem', color: 'var(--stitch-on-surface-variant)', fontWeight: 600 }}>Loading category data...</p>
-          </div>
-        )}
-
-        {!loading && error && (
-          <div className="stitch-card-panel" style={{ borderLeft: '4px solid var(--stitch-error)', padding: '2rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-              <span className="material-symbols-outlined" style={{ color: 'var(--stitch-error)', fontSize: '2rem' }}>error</span>
-              <div>
-                <h3 style={{ margin: 0, color: 'var(--stitch-on-surface)', fontSize: '1.25rem' }}>Failed to Load Categories</h3>
-                <p style={{ margin: '0.25rem 0 0', color: 'var(--stitch-on-surface-variant)' }}>{error}</p>
+        {(() => {
+          if (loading && !error) {
+            return (
+              <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
+                <div style={{ display: 'inline-block', width: '2.5rem', height: '2.5rem', border: '3px solid var(--stitch-surface-container-high)', borderTopColor: 'var(--stitch-primary)', borderRadius: '50%', animation: 'stitchSpin 1s infinite linear' }}></div>
+                <p style={{ marginTop: '1rem', color: 'var(--stitch-on-surface-variant)', fontWeight: 600 }}>Loading category data...</p>
               </div>
-            </div>
-            <div style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem' }}>
-              <button className="stitch-action-btn primary" onClick={loadCategories}>
-                <span className="material-symbols-outlined text-[18px]">refresh</span>
-                <span>Retry</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {!loading && !error && categories.length === 0 && (
-          <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--stitch-on-surface-variant)' }}>
-              category
-            </span>
-            <h3 style={{ marginTop: '1rem', color: 'var(--stitch-on-surface)' }}>No categories found.</h3>
-          </div>
-        )}
-
-        {!loading && !error && categories.length > 0 && (
-          <>
+            );
+          }
+          if (!loading && error) {
+            return (
+              <div className="stitch-card-panel" style={{ borderLeft: '4px solid var(--stitch-error)', padding: '2rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+                  <span className="material-symbols-outlined" style={{ color: 'var(--stitch-error)', fontSize: '2rem' }}>error</span>
+                  <div>
+                    <h3 style={{ margin: 0, color: 'var(--stitch-on-surface)', fontSize: '1.25rem' }}>Failed to Load Categories</h3>
+                    <p style={{ margin: '0.25rem 0 0', color: 'var(--stitch-on-surface-variant)' }}>{error}</p>
+                  </div>
+                </div>
+                <div style={{ marginTop: '1.5rem', display: 'flex', gap: '1rem' }}>
+                  <button className="stitch-action-btn primary" onClick={loadCategories}>
+                    <span className="material-symbols-outlined text-[18px]">refresh</span>
+                    <span>Retry</span>
+                  </button>
+                </div>
+              </div>
+            );
+          }
+          if (!loading && !error && categories.length === 0) {
+            return (
+              <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
+                <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--stitch-on-surface-variant)' }}>
+                  category
+                </span>
+                <h3 style={{ marginTop: '1rem', color: 'var(--stitch-on-surface)' }}>No categories found.</h3>
+              </div>
+            );
+          }
+          if (!loading && !error && categories.length > 0) {
+            return (
+              <div>
             <div className="hidden lg:block">
               <table className="stitch-orders-table" style={{ width: '100%' }}>
                 <thead>
@@ -298,7 +304,7 @@ const CategoryManagement = () => {
                             <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[15px] text-primary">schedule</span>
                               {category.startTime && category.endTime ? `${category.startTime} – ${category.endTime}` : 'All Day'}
-</span>
+                            </span>
                         </div>
                       </div>
                     </td>
@@ -340,57 +346,61 @@ const CategoryManagement = () => {
                           </button>
                       </div>
                     </td>
-                      </tr>
-                    ))}
+                  </tr>
+                  ))}
                   </tbody>
                 </table>
               </div>
 
               <div className="lg:hidden">
-                {categories.map((category, index) => (
-                  <div key={category._id} className={`category-item ${category.isAvailable !== false ? 'category-active' : 'category-inactive'}`} style={{ marginBottom: '1rem', padding: '1rem', background: 'var(--stitch-surface-container-lowest)', borderRadius: '0.75rem', boxShadow: 'var(--stitch-shadow-card)', border: '1px solid var(--stitch-outline-variant)' }}>
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary shrink-0 shadow-xs">
-                        <span className="material-symbols-outlined text-[24px]">bakery_dining</span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-title-md text-title-md font-bold text-on-surface truncate">{category.name}</span>
-                          <span className={`font-label-sm text-label-sm px-2 py-0.5 rounded-full ${category.isAvailable !== false ? 'bg-secondary text-on-secondary' : 'bg-outline text-on-surface'} font-semibold`}>
-                            {category.isAvailable !== false ? 'Active' : 'Inactive'}
+                  {categories.map((category, index) => (
+                    <div key={category._id} className={`category-item ${category.isAvailable !== false ? 'category-active' : 'category-inactive'}`} style={{ marginBottom: '1rem', padding: '1rem', background: 'var(--stitch-surface-container-lowest)', borderRadius: '0.75rem', boxShadow: 'var(--stitch-shadow-card)', border: '1px solid var(--stitch-outline-variant)' }}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary shrink-0 shadow-xs">
+                          <span className="material-symbols-outlined text-[24px]">bakery_dining</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-title-md text-title-md font-bold text-on-surface truncate">{category.name}</span>
+                            <span className={`font-label-sm text-label-sm px-2 py-0.5 rounded-full ${category.isAvailable !== false ? 'bg-secondary text-on-secondary' : 'bg-outline text-on-surface'} font-semibold`}>
+                              {category.isAvailable !== false ? 'Active' : 'Inactive'}
+                            </span>
+                          </div>
+                          <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
+                            <span className="material-symbols-outlined text-[15px] text-primary">schedule</span>
+                            {category.startTime && category.endTime ? `${category.startTime} – ${category.endTime}` : 'All Day'}
                           </span>
                         </div>
-                        <span className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[15px] text-primary">schedule</span>
-                          {category.startTime && category.endTime ? `${category.startTime} – ${category.endTime}` : 'All Day'}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="font-label-md text-label-md font-semibold text-on-surface">{category.slug === 'tiffin' ? 'Breakfast Rush' : category.slug === 'meals' ? 'Lunch Service' : category.slug === 'snacks' ? 'Evening Snacks' : category.slug === 'sweets' ? 'Dessert Hour' : 'Beverages'}</span>
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">Counter #{index + 1}</span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-2">
-                        <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container text-on-surface font-title-md text-title-md font-bold">
-                          <span className="material-symbols-outlined text-primary text-[18px]">flatware</span>
-                          <span>{category.itemCount || 0} Active Dishes</span>
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="font-label-md text-label-md font-semibold text-on-surface">{category.slug === 'tiffin' ? 'Breakfast Rush' : category.slug === 'meals' ? 'Lunch Service' : category.slug === 'snacks' ? 'Evening Snacks' : category.slug === 'sweets' ? 'Dessert Hour' : 'Beverages'}</span>
+                          <span className="font-label-sm text-label-sm text-on-surface-variant">Counter #{index + 1}</span>
                         </div>
-                      </div>
-                      <div className="flex gap-2 mt-2">
-                        <button onClick={() => { setEditCategoryId(category._id); setShowEditForm(true); }} className="btn btn-secondary btn-sm">
-                          Edit
-                        </button>
-                        <button onClick={() => handleDeleteCategory(category._id)} className="btn btn-danger btn-sm">
-                          Remove
-                        </button>
+                        <div className="flex items-center gap-2 mt-2">
+                          <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container text-on-surface font-title-md text-title-md font-bold">
+                            <span className="material-symbols-outlined text-primary text-[18px]">flatware</span>
+                            <span>{category.itemCount || 0} Active Dishes</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 mt-2">
+                          <button onClick={() => { setEditCategoryId(category._id); setShowEditForm(true); }} className="btn btn-secondary btn-sm">
+                            Edit
+                          </button>
+                          <button onClick={() => handleDeleteCategory(category._id)} className="btn btn-danger btn-sm">
+                            Remove
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
-                </>
               </div>
             </div>
-          </div>
-        </AdminLayout>
-      );
-    };
+            );
+          }
+        })()}
+      </div>
+      </>
+    </AdminLayout>
+    );
+  };
 
     export default CategoryManagement;
