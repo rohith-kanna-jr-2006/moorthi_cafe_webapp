@@ -7,7 +7,7 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       NODE_VERSION: '24'
       PLAYWRIGHT_BASE_URL: 'http://localhost:9004'
@@ -19,6 +19,8 @@ jobs:
         cache: 'npm'
     - name: Install dependencies
       run: npm ci
+      env:
+        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     - name: Build frontend
       run: npm run build
     - name: Install Playwright Browsers
