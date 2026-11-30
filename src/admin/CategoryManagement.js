@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from './AdminLayout';
 import api from '../utils/api';
 
 const CategoryManagement = () => {
+  const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -12,6 +13,8 @@ const CategoryManagement = () => {
   const [editCategoryId, setEditCategoryId] = useState(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteCategoryId, setDeleteCategoryId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState('all'); // all | tiffin | allday | inactive
 
   useEffect(() => {
     loadCategories();
@@ -108,23 +111,64 @@ const CategoryManagement = () => {
     setDeleteCategoryId(null);
   };
 
+  const handleToggleAvailable = async (category) => {
+    try {
+      const token = localStorage.getItem('moorthi_token');
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+
+      const response = await api.updateCategory(category._id, { ...category, isAvailable: category.isAvailable === false }, token);
+      if (response.success) {
+        setCategories(prev => prev.map(c =>
+          c._id === category._id ? response.data.category : c
+        ));
+      } else {
+        throw new Error(response.message || 'Failed to toggle category availability');
+      }
+    } catch (err) {
+      alert(err.message || 'Error toggling category availability');
+      console.error('Failed to toggle category availability:', err);
+    }
+  };
+
+  const filteredCategories = categories.filter(c => {
+    if (activeFilter === 'tiffin') return c.slug === 'tiffin' && c.isAvailable !== false;
+    if (activeFilter === 'allday') return c.slug !== 'tiffin' && c.isAvailable !== false;
+    if (activeFilter === 'inactive') return c.isAvailable === false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      return (
+        c.name.toLowerCase().includes(q) ||
+        (c.slug && c.slug.toLowerCase().includes(q)) ||
+        (c.startTime && c.startTime.toLowerCase().includes(q)) ||
+        (c.endTime && c.endTime.toLowerCase().includes(q))
+      );
+    }
+    return true;
+  });
+
+  const filterCount = (kind) => {
+    if (kind === 'all') return categories.length;
+    if (kind === 'tiffin') return categories.filter(c => c.slug === 'tiffin' && c.isAvailable !== false).length;
+    if (kind === 'allday') return categories.filter(c => c.slug !== 'tiffin' && c.isAvailable !== false).length;
+    if (kind === 'inactive') return categories.filter(c => c.isAvailable === false).length;
+    return categories.length;
+  };
+
   const stats = {
     totalCategories: categories.length,
     activeCategories: categories.filter(c => c.isAvailable !== false).length,
     totalItems: categories.reduce((sum, c) => sum + (c.itemCount || 0), 0)
   };
 
+  const activeCategories = categories.filter(c => c.isAvailable !== false);
+  const inactiveCategories = categories.filter(c => c.isAvailable === false);
+
   return (
     <AdminLayout pageTitle="Menu Category Management" pageDescription="Organize daypart menus, counter service shifts, and display sorting for tiffin dining.">
       <>
-        <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', backgroundColor: 'var(--stitch-tertiary-fixed)', color: 'var(--stitch-on-tertiary-fixed)', padding: '1rem', borderRadius: '0.5rem' }}>
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">info</span>
-          <span className="font-label-md text-label-md font-semibold">Illustrative Prototype Categories</span>
-        </div>
-      </div>
-
-      <div className="stitch-dashboard-banner" style={{ marginBottom: '1.5rem' }}>
+        <div className="stitch-dashboard-banner" style={{ marginBottom: '1.5rem' }}>
         <div>
           <div className="stitch-banner-overline">
             <span>Catalog Management</span>
@@ -176,14 +220,14 @@ const CategoryManagement = () => {
           <div className="stitch-kpi-header">
             <div>
               <span className="stitch-kpi-label">Current Active Shift</span>
-              <span className="stitch-kpi-value">Morning Tiffin</span>
+              <span className="stitch-kpi-value">{activeCategories.length || 'None'}</span>
             </div>
             <div className="stitch-kpi-icon-box tertiary">
               <span className="material-symbols-outlined text-[24px]">timelapse</span>
             </div>
           </div>
           <div className="stitch-kpi-footer-bar">
-            <span className="text-tertiary font-semibold">Shift Window: until 11:30 AM</span>
+            <span className="text-tertiary font-semibold">Dayparts live on counter now</span>
           </div>
         </div>
         <div className="stitch-kpi-card">
@@ -198,7 +242,7 @@ const CategoryManagement = () => {
             </div>
           </div>
           <div className="stitch-kpi-footer-bar">
-            <span className="text-outline font-semibold">Festival Special Thali</span>
+            <span className="text-outline font-semibold">{inactiveCategories.length === 1 ? inactiveCategories[0].name : 'None currently paused'}</span>
           </div>
         </div>
       </div>
@@ -211,20 +255,23 @@ const CategoryManagement = () => {
               className="w-full pl-10 pr-4 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
               placeholder="Search categories, timing batches, or dish counts..."
               type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search categories"
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto">
-            <button className="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-xs whitespace-nowrap">
-              All Categories ({categories.length})
+            <button className={`px-3.5 py-1.5 rounded-lg font-label-md text-label-md shadow-xs whitespace-nowrap ${activeFilter === 'all' ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors'}`} aria-pressed={activeFilter === 'all'} onClick={() => { setActiveFilter('all'); setSearchQuery(''); }}>
+              All Categories ({filterCount('all')})
             </button>
-            <button className="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors">
+            <button className={`px-3.5 py-1.5 rounded-lg font-label-md text-label-md whitespace-nowrap transition-colors ${activeFilter === 'tiffin' ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'}`} aria-pressed={activeFilter === 'tiffin'} onClick={() => setActiveFilter('tiffin')}>
               Tiffin Hours
             </button>
-            <button className="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors">
+            <button className={`px-3.5 py-1.5 rounded-lg font-label-md text-label-md whitespace-nowrap transition-colors ${activeFilter === 'allday' ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'}`} aria-pressed={activeFilter === 'allday'} onClick={() => setActiveFilter('allday')}>
               All-Day Counters
             </button>
-            <button className="px-3.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors">
-              Inactive ({categories.filter(c => c.isAvailable === false).length})
+            <button className={`px-3.5 py-1.5 rounded-lg font-label-md text-label-md whitespace-nowrap transition-colors ${activeFilter === 'inactive' ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'}`} aria-pressed={activeFilter === 'inactive'} onClick={() => setActiveFilter('inactive')}>
+              Inactive ({filterCount('inactive')})
             </button>
           </div>
         </div>
@@ -266,10 +313,37 @@ const CategoryManagement = () => {
                   category
                 </span>
                 <h3 style={{ marginTop: '1rem', color: 'var(--stitch-on-surface)' }}>No categories found.</h3>
+                <p style={{ color: 'var(--stitch-on-surface-variant)', marginTop: '0.25rem' }}>Add your first service daypart to start organizing counter menus.</p>
+                <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem' }}>
+                  <button className="stitch-action-btn primary" onClick={() => setShowAddForm(true)}>
+                    <span className="material-symbols-outlined text-[18px]">add</span>
+                    <span>Add Category</span>
+                  </button>
+                </div>
               </div>
             );
           }
           if (!loading && !error && categories.length > 0) {
+            const rows = filteredCategories;
+            if (rows.length === 0) {
+              return (
+                <div className="stitch-card-panel" style={{ textAlign: 'center', padding: '3rem' }}>
+                  <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--stitch-on-surface-variant)' }}>
+                    search_off
+                  </span>
+                  <h3 style={{ marginTop: '1rem', color: 'var(--stitch-on-surface)' }}>No matching categories.</h3>
+                  <p style={{ color: 'var(--stitch-on-surface-variant)', marginTop: '0.25rem' }}>
+                    {searchQuery.trim() ? `No category matches “${searchQuery.trim()}”.` : 'No categories match this filter.'}
+                  </p>
+                  <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem' }}>
+                    <button className="stitch-action-btn secondary" onClick={() => { setActiveFilter('all'); setSearchQuery(''); }}>
+                      <span className="material-symbols-outlined text-[18px]">filter_alt</span>
+                      <span>Clear Filters</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            }
             return (
               <div>
             <div className="hidden lg:block">
@@ -285,7 +359,7 @@ const CategoryManagement = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {categories.map((category, index) => (
+                  {rows.map((category, index) => (
                     <tr key={category._id} style={{ borderBottom: '1px solid var(--stitch-surface-container-high)', transition: 'background-color 0.2s ease' }}>
                       <td style={{ padding: '1rem', textAlign: 'center' }}>
                         <span className="material-symbols-outlined text-outline/60 cursor-grab hover:text-primary transition-colors text-[20px]" title="Drag to reorder">drag_indicator</span>
@@ -325,11 +399,12 @@ const CategoryManagement = () => {
                       <td style={{ textAlign: 'center' }}>
                         <button
                           aria-checked={category.isAvailable !== false}
-                          className="w-11 h-6 rounded-full bg-secondary transition-colors relative flex items-center p-0.5"
+                          aria-label={`Toggle visibility for ${category.name}`}
+                          className={`w-11 h-6 rounded-full transition-colors relative flex items-center p-0.5 ${category.isAvailable !== false ? 'bg-secondary' : 'bg-outline'}`}
                           role="switch"
-                          onClick={() => {}}
+                          onClick={() => handleToggleAvailable(category)}
                         >
-                          <span className="w-5 h-5 rounded-full bg-on-secondary shadow-md transform translate-x-5 transition-transform"></span>
+                          <span className={`w-5 h-5 rounded-full bg-on-secondary shadow-md transform transition-transform ${category.isAvailable !== false ? 'translate-x-5' : ''}`}></span>
                         </button>
                       </td>
                       <td style={{ textAlign: 'right' }}>
@@ -337,7 +412,7 @@ const CategoryManagement = () => {
                           <button className="stitch-icon-btn" title="Edit Category" onClick={() => { setEditCategoryId(category._id); setShowEditForm(true); }}>
                             <span className="material-symbols-outlined text-[20px]">edit</span>
                           </button>
-                          <button className="stitch-action-btn secondary" style={{ fontSize: '0.8rem', padding: '0.5rem 0.75rem' }} onClick={() => {}}>
+                          <button className="stitch-action-btn secondary" style={{ fontSize: '0.8rem', padding: '0.5rem 0.75rem' }} onClick={() => navigate(`/admin/menu-management?category=${encodeURIComponent(category.slug || '')}`)}>
                             <span className="material-symbols-outlined text-[16px]">menu_book</span>
                             <span>Dishes</span>
                           </button>
@@ -353,7 +428,7 @@ const CategoryManagement = () => {
               </div>
 
               <div className="lg:hidden">
-                  {categories.map((category, index) => (
+                  {rows.map((category, index) => (
                     <div key={category._id} className={`category-item ${category.isAvailable !== false ? 'category-active' : 'category-inactive'}`} style={{ marginBottom: '1rem', padding: '1rem', background: 'var(--stitch-surface-container-lowest)', borderRadius: '0.75rem', boxShadow: 'var(--stitch-shadow-card)', border: '1px solid var(--stitch-outline-variant)' }}>
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary shrink-0 shadow-xs">
@@ -384,6 +459,12 @@ const CategoryManagement = () => {
                         <div className="flex gap-2 mt-2">
                           <button onClick={() => { setEditCategoryId(category._id); setShowEditForm(true); }} className="btn btn-secondary btn-sm">
                             Edit
+                          </button>
+                          <button onClick={() => handleToggleAvailable(category)} className="btn btn-secondary btn-sm">
+                            {category.isAvailable !== false ? 'Pause' : 'Activate'}
+                          </button>
+                          <button onClick={() => navigate(`/admin/menu-management?category=${encodeURIComponent(category.slug || '')}`)} className="btn btn-secondary btn-sm">
+                            Dishes
                           </button>
                           <button onClick={() => handleDeleteCategory(category._id)} className="btn btn-danger btn-sm">
                             Remove

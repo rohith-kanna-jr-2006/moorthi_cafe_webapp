@@ -176,7 +176,7 @@ const AdminLayout = ({ children, pageTitle, pageDescription }) => {
   );
 
   const renderHeader = () => (
-    <header className="stitch-header">
+    <header className="stitch-header" role="banner">
       <div className="stitch-header-left">
         <button
           className="stitch-icon-btn stitch-mobile-toggle"
@@ -291,14 +291,15 @@ const AdminLayout = ({ children, pageTitle, pageDescription }) => {
 
   return (
     <div className="stitch-dashboard-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       {renderSidebar()}
 
       <div className="stitch-main-container">
         {renderHeader()}
-        <div className="stitch-main-content" tabIndex={-1}>
+        <main className="stitch-main-content" id="main-content" role="main" tabIndex={-1}>
           {renderPageHeader()}
           {children}
-        </div>
+        </main>
       </div>
     </div>
   );

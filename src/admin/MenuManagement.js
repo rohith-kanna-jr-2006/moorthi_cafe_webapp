@@ -1,18 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AdminLayout from './AdminLayout';
 import api from '../utils/api';
 
 const MenuManagement = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [dishes, setDishes] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || '');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteDishId, setDeleteDishId] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   // Load initial data
   useEffect(() => {
@@ -56,6 +58,7 @@ const MenuManagement = () => {
   };
 
   const handleDeleteConfirm = async () => {
+    setDeleteBusy(true);
     try {
       const token = localStorage.getItem('moorthi_token');
       if (!token) {
@@ -69,24 +72,19 @@ const MenuManagement = () => {
         setShowDeleteConfirm(false);
         setDeleteDishId(null);
       } else {
-        throw new Error(response.message || 'Failed to delete dish');
+        alert(response.message || 'Failed to delete dish');
       }
     } catch (err) {
       alert(err.message || 'Error deleting dish');
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
   const handleDeleteCancel = () => {
+    if (deleteBusy) return;
     setShowDeleteConfirm(false);
     setDeleteDishId(null);
-  };
-
-  const handleAddDish = () => {
-    setShowAddForm(true);
-  };
-
-  const handleAddDishCancel = () => {
-    setShowAddForm(false);
   };
 
   // Filter dishes based on search and category
@@ -124,25 +122,13 @@ const MenuManagement = () => {
 
   return (
     <AdminLayout pageTitle="Food Menu Management" pageDescription="Update dishes, pricing, live counter availability, and kitchen inventory for Chidambaram Heritage dining room and takeaway counters.">
-      {/* Prototype Banner */}
-      <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', backgroundColor: 'var(--stitch-tertiary-fixed)', color: 'var(--stitch-on-tertiary-fixed)', padding: '1rem', borderRadius: '0.5rem' }}>
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">info</span>
-          <span className="font-label-md text-label-md font-semibold">Illustrative Prototype Menu Catalog</span>
-        </div>
-      </div>
-
       {/* Header */}
       <div className="stitch-dashboard-banner" style={{ marginBottom: '1.5rem' }}>
         <div>
           <div className="stitch-banner-overline">
-            <span>Kitchen Inventory v3.2</span>
+            <span>Kitchen Catalog</span>
             <span>•</span>
-            <span>Terminal: CHD-CTR-01</span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
-              <span className="material-symbols-outlined text-[14px]">info</span>
-              Illustrative Prototype Menu Catalog
-            </span>
+            <span>Live Menu & Availability</span>
           </div>
           <h1 className="stitch-banner-title">Food Menu Management</h1>
           <p className="stitch-banner-desc">Update dishes, pricing, live counter availability, and kitchen inventory for Chidambaram Heritage dining room and takeaway counters.
@@ -237,6 +223,10 @@ const MenuManagement = () => {
               ))}
             </div>
           </div>
+          <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md shadow-xs hover:bg-primary-container transition-all shrink-0" onClick={() => navigate('/admin/add-edit-food')}>
+            <span className="material-symbols-outlined text-[18px]">add</span>
+            <span>Add Dish</span>
+          </button>
         </div>
         {/* Category Chips Strip */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar">
@@ -360,6 +350,25 @@ const MenuManagement = () => {
             </div>
           )}
         </div>
+
+        {showDeleteConfirm && (() => {
+          const target = dishes.find(d => d._id === deleteDishId);
+          return (
+            <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.45)', padding: '1rem' }} role="dialog" aria-modal="true" aria-labelledby="deleteDishTitle">
+              <div className="stitch-card-panel" style={{ width: '100%', maxWidth: '420px', padding: '1.5rem', borderRadius: '0.75rem' }}>
+                <h3 id="deleteDishTitle" style={{ margin: 0, fontSize: '1.125rem', color: 'var(--stitch-on-surface)' }}>Delete “{target ? target.name : 'this dish'}”?</h3>
+                <p style={{ margin: '0.5rem 0 0', color: 'var(--stitch-on-surface-variant)', fontSize: '0.875rem' }}>This permanently removes the dish from the counter menu. This action cannot be undone.</p>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1.5rem' }}>
+                  <button className="stitch-action-btn secondary" onClick={handleDeleteCancel} disabled={deleteBusy}>Cancel</button>
+                  <button className="stitch-action-btn primary" style={{ backgroundColor: 'var(--stitch-error)', borderColor: 'var(--stitch-error)' }} onClick={handleDeleteConfirm} disabled={deleteBusy}>
+                    <span className="material-symbols-outlined text-[18px]">delete</span>
+                    <span>{deleteBusy ? 'Deleting…' : 'Delete'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </AdminLayout>
     );
   };
