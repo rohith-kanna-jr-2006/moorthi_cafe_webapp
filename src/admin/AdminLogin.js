@@ -116,7 +116,7 @@ const AdminLogin = () => {
         <form className="space-y-5" onSubmit={handleSubmit}>
           {/* Credential ID Field */}
           <div>
-            <label className="block font-label-md text-label-md font-bold text-on-surface mb-1.5 uppercase tracking-wide" for="terminal-user-id">
+            <label className="block font-label-md text-label-md font-bold text-on-surface mb-1.5 uppercase tracking-wide" htmlFor="terminal-user-id">
               Manager / Staff ID or Registered Email
             </label>
             <div className="relative rounded-lg shadow-sm">
@@ -126,7 +126,7 @@ const AdminLogin = () => {
               <input
                 className="w-full pl-11 pr-4 py-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all"
                 id="terminal-user-id"
-                name="userId"
+                name="identifier"
                 placeholder="e.g. admin@hotelnewmoorthicafe.com or MGR-44"
                 required
                 type="text"
@@ -140,7 +140,7 @@ const AdminLogin = () => {
           {/* Passcode / Security PIN Field */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="block font-label-md text-label-md font-bold text-on-surface uppercase tracking-wide" for="terminal-passcode">
+              <label className="block font-label-md text-label-md font-bold text-on-surface uppercase tracking-wide" htmlFor="terminal-passcode">
                 Security Passcode / Master PIN
               </label>
               <button className="font-label-sm text-label-sm text-primary hover:underline font-semibold focus:outline-none" type="button">
@@ -154,7 +154,7 @@ const AdminLogin = () => {
               <input
                 className="w-full pl-11 pr-12 py-3 bg-surface-container-low rounded-lg font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest tracking-widest transition-all"
                 id="terminal-passcode"
-                name="passcode"
+                name="password"
                 placeholder="••••••••••••"
                 required
                 type={showPassword ? 'text' : 'password'}
