@@ -11,8 +11,9 @@ const VIEWPORTS = [
   { name: '1440px', width: 1440, height: 900 },
 ];
 
-// 7 admin routes to capture
+// 8 admin routes to capture (including login)
 const ADMIN_ROUTES = [
+  { path: '/admin/login', title: 'Admin Login' },
   { path: '/admin/dashboard', title: 'Dashboard' },
   { path: '/admin/order-management', title: 'Order Management' },
   { path: '/admin/menu-management', title: 'Menu Management' },
@@ -142,11 +143,24 @@ async function setupPage(page, route) {
   await page.route('**/api/v1/admin/customers**', async (r) => {
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockCustomersData) });
   });
+  // Block production API calls
+  await page.route('**moorthi-cafe-api.onrender.com/**', async (r) => {
+    await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: false, message: 'blocked-test-mock' }) });
+  });
 
-  await page.goto(route.path);
+  if (route.path === '/admin/login') {
+    await page.goto(route.path, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    // Wait for the login form to be visible
+    await page.waitForSelector('input[name="identifier"]', { timeout: 30000 });
+    await page.waitForSelector('input[name="password"]', { timeout: 30000 });
+    await page.waitForTimeout(800); // Allow animations/rendering to settle
+    return;
+  }
+
+  await page.goto(route.path, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.evaluate(() => localStorage.setItem('moorthi_token', 'valid-test-admin-jwt'));
 
-  await page.reload();
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForLoadState('domcontentloaded');
   // Wait for the main content area to be rendered
   await page.waitForSelector('.stitch-main-content', { timeout: 15000 }).catch(() => {});
