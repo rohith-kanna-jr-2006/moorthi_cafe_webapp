@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
+import './AdminLogin.css';
 
 const AdminLogin = () => {
   const [formData, setFormData] = useState({
@@ -80,8 +81,8 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="stitch-dashboard-shell" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem' }}>
-      <div className="stitch-card-panel" style={{ width: '100%', maxWidth: '400px', padding: '2.5rem' }}>
+    <div className="admin-login-root stitch-dashboard-shell">
+      <div className="admin-login-card stitch-card-panel">
         {/* Logo & Brand Crest */}
         <div className="flex flex-col items-center text-center mb-8">
           <div className="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center p-1 shadow-inner relative mb-4">
