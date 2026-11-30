@@ -240,19 +240,12 @@ const AddEditFood = () => {
 
   return (
     <AdminLayout pageTitle={isEditMode ? 'Edit Food' : 'Add Food'} pageDescription="Add a new South Indian specialty or modify existing counter recipes, spice levels, and live pricing.">
-      <div className="stitch-card-panel" style={{ marginBottom: '1.5rem', backgroundColor: 'var(--stitch-tertiary-fixed)', color: 'var(--stitch-on-tertiary-fixed)', padding: '1rem', borderRadius: '0.5rem' }}>
-        <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px]">info</span>
-          <span className="font-label-md text-label-md font-semibold">Illustrative Prototype Dish Form</span>
-        </div>
-      </div>
-
       <div className="stitch-dashboard-banner" style={{ marginBottom: '1.5rem' }}>
         <div>
           <div className="stitch-banner-overline">
-            <span>Menu Master CMS</span>
+            <span>Menu Master</span>
             <span>•</span>
-            <span>SKU: CHD-TIF-042</span>
+            <span>{isEditMode ? 'Edit Dish' : 'New Dish'}</span>
           </div>
           <h1 className="stitch-banner-title">{isEditMode ? 'Edit Food' : 'Add Food'}</h1>
           <p className="stitch-banner-desc">Add a new South Indian specialty or modify existing counter recipes, spice levels, and live pricing.

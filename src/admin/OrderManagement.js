@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AdminLayout from './AdminLayout';
 import api from '../utils/api';
 
 const OrderManagement = () => {
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('q') || '';
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [updatingId, setUpdatingId] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
   const navigate = useNavigate();

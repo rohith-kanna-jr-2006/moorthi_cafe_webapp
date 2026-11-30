@@ -15,6 +15,15 @@ module.exports = defineConfig({
     video: 'retain-on-failure'
   },
 
+  webServer: {
+    command: 'npm run start',
+    url: 'http://localhost:9004',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120000,
+    stdout: 'pipe',
+    stderr: 'pipe'
+  },
+
   projects: [
     {
       name: 'chromium',
