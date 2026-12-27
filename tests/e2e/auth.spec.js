@@ -14,6 +14,11 @@ test.describe('Authentication Form Validation', () => {
   });
 
   test('login form shows error on invalid credentials', async ({ page }) => {
+    await page.route('**/api/v1/auth/login', route => route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: false, message: 'Invalid credentials. Please verify your login details and password' })
+    }));
     await page.goto('/login');
     await page.fill('#identifier', 'nonexistent@example.com');
     await page.fill('#password', 'wrongpassword');
