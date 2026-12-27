@@ -1,9 +1,8 @@
 const { test, expect } = require('@playwright/test');
-const PRODUCTION_URL = 'https://moorthicafe.netlify.app';
 
 test.describe('Fallback Menu Items - View Only Behavior', () => {
   test('fallback items show "View Only" button instead of "Add to Tray"', async ({ page }) => {
-    await page.goto(PRODUCTION_URL + '/menu', { waitUntil: 'domcontentloaded' });
+    await page.goto('/menu', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
 
     // Check that all food cards have either "Add to Tray" or "View Only" buttons
@@ -28,27 +27,23 @@ test.describe('Fallback Menu Items - View Only Behavior', () => {
     expect(viewOnlyButtons.length).toBeGreaterThan(0);
   });
 
-  test('clicking View Only button does not add to cart', async ({ page }) => {
-    await page.goto(PRODUCTION_URL + '/menu', { waitUntil: 'domcontentloaded' });
+  test('View Only items cannot be added to cart', async ({ page }) => {
+    await page.goto('/menu', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
 
-    // Find a View Only button and click it
-    const viewOnlyButton = await page.$('button:has-text("View Only")');
-    if (viewOnlyButton) {
-      await viewOnlyButton.click();
-      await page.waitForTimeout(1000);
+    const viewOnlyButton = page.locator('button:has-text("View Only")').first();
+    await expect(viewOnlyButton).toBeVisible();
+    await expect(viewOnlyButton).toBeDisabled();
 
-      // Check that cart is still empty (or no new item added)
-      const cart = await page.evaluate(() => {
-        const raw = localStorage.getItem('moorthi_cafe_cart');
-        return raw ? JSON.parse(raw) : [];
-      });
-      console.log('Cart after clicking View Only:', cart);
-    }
+    const cart = await page.evaluate(() => {
+      const raw = localStorage.getItem('moorthi_cafe_cart');
+      return raw ? JSON.parse(raw) : [];
+    });
+    expect(cart).toEqual([]);
   });
 
   test('cart only contains items with valid ObjectId foodIds', async ({ page }) => {
-    await page.goto(PRODUCTION_URL + '/menu', { waitUntil: 'domcontentloaded' });
+    await page.goto('/menu', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(2000);
 
     // Try to add an item - it should either be a real item (if any) or View Only

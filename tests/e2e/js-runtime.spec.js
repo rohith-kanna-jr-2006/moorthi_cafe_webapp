@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const PRODUCTION_URL = 'https://moorthicafe.netlify.app';
 
 test.describe('JavaScript Runtime Tests', () => {
   test('console errors and jsxDEV check', async ({ page }) => {
@@ -13,7 +12,7 @@ test.describe('JavaScript Runtime Tests', () => {
     page.on('pageerror', err => pageErrors.push(err.message));
     page.on('requestfailed', req => failedRequests.push({ url: req.url(), error: req.failure()?.errorText }));
     
-    await page.goto(PRODUCTION_URL, { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(3000);
     
     console.log('Console errors:', consoleErrors);
@@ -25,7 +24,7 @@ test.describe('JavaScript Runtime Tests', () => {
   });
 
   test('React root verification', async ({ page }) => {
-    await page.goto(PRODUCTION_URL, { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     
     const rootChildren = await page.evaluate(() => {
       const root = document.getElementById('root');

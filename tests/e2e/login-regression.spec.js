@@ -14,8 +14,8 @@ test.describe('Admin Login Regression — Keyboard Input', () => {
   };
 
   test('username and password fields accept keyboard input and update state', async ({ page }) => {
-    // Single deterministic route handler for production API host
-    await page.route('**moorthi-cafe-api.onrender.com/**', async (route) => {
+    // Keep the login regression independent of any deployed API.
+    await page.route('**/api/v1/**', async (route) => {
       const url = route.request().url();
       const method = route.request().method();
 

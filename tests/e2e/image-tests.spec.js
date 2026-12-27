@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const PRODUCTION_URL = 'https://moorthicafe.netlify.app';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:9004';
 
 test.describe('Image Asset Tests', () => {
   const images = [
@@ -11,7 +11,7 @@ test.describe('Image Asset Tests', () => {
 
   for (const img of images) {
     test('direct image: ' + img.path, async ({ page }) => {
-      const response = await page.request.get(PRODUCTION_URL + img.path);
+      const response = await page.request.get(BASE_URL + img.path);
       console.log(img.path, 'Status:', response.status(), 'Content-Type:', response.headers()['content-type'], 'Size:', response.headers()['content-length']);
       expect(response.status()).toBe(200);
       expect(response.headers()['content-type']).toContain(img.type);
@@ -22,7 +22,7 @@ test.describe('Image Asset Tests', () => {
   }
 
   test('inspect img elements on homepage', async ({ page }) => {
-    await page.goto(PRODUCTION_URL, { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
     
     const images = await page.evaluate(() => {

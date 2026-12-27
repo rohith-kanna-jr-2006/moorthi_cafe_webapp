@@ -11,6 +11,7 @@ jobs:
     env:
       NODE_VERSION: '24'
       PLAYWRIGHT_BASE_URL: 'http://localhost:9004'
+      API_BASE_URL: 'http://127.0.0.1:5000/api/v1'
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
